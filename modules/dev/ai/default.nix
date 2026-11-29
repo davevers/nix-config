@@ -4,6 +4,7 @@
     includes = [
       (den.batteries.unfree [
         "chatgpt"
+        "chatgpt-primary-runtime"
       ])
     ];
     nixos =
