@@ -57,6 +57,7 @@
           btop
           curl
           dig
+          dix
           ethtool
           git
           lm_sensors
