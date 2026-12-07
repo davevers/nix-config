@@ -1,6 +1,6 @@
 # Nix config
 
-My NixOS configuration, using flakes, den and nixos-unstable.
+My NixOS configuration, using flakes, den and NixOS 26.11 stable.
 
 - `loki`: workstation with Niri and Noctalia.
 - `noveria`: home server for media, photos, documents and RSS feeds.
