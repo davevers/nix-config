@@ -35,7 +35,7 @@
     };
     hjem-impure.url = "github:Rexcrazy804/hjem-impure";
     import-tree.url = "github:denful/import-tree";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     sops-nix = {
       url = "github:Mic92/sops-nix";

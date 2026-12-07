@@ -15,11 +15,6 @@
       {
         services.paperless = {
           enable = true;
-          # Temporary workaround: pinned nixpkgs supplies Torch 2.15, while
-          # Paperless 3.4.2 declares <2.15. Keep dependency checks and tests enabled.
-          package = pkgs.paperless-ngx.overrideAttrs (old: {
-            pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "torch" ];
-          });
           address = "127.0.0.1";
           port = 28981;
           dataDir = "${paperlessRoot}/data";

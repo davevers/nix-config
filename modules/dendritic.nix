@@ -7,7 +7,7 @@
 
   # other inputs may be defined at a module using them.
   flake-file.inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     den.url = "github:denful/den/latest";
     flake-file.url = "github:vic/flake-file";
     hjem = {
