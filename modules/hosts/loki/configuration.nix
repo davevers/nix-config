@@ -21,7 +21,6 @@
   # host aspect
   den.aspects.loki = {
     includes = [
-      den.aspects.pi
       den.aspects.loki-firmware
       den.aspects.workstation
       den.aspects.umbriel

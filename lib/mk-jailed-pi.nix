@@ -2,8 +2,6 @@
   pkgs,
   jail-nix,
   secretPath,
-}:
-{
   extraPackages ? [ ],
 }:
 let
@@ -22,6 +20,10 @@ let
     gawk
     diffutils
   ];
+  configDir = builtins.path {
+    path = ../dots/pi;
+    name = "pi-config";
+  };
   secret = lib.escapeShellArg secretPath;
 in
 jail "pi" pkgs.pi-coding-agent (
@@ -30,68 +32,62 @@ jail "pi" pkgs.pi-coding-agent (
     network
     (add-pkg-deps (basePackages ++ extraPackages))
     (add-runtime ''
-      export HOME="''${HOME:?pi: HOME must be set}"
+      HOME="$(realpath -e -- "''${HOME:?pi: HOME must be set}")"
+      export HOME
       export LANG="''${LANG:-C.UTF-8}"
       export TERM="''${TERM:-dumb}"
-      cd -P -- "$PWD"
-      PI_WORKSPACE="$PWD"
-      PI_HOME="$(realpath -e -- "$HOME")"
-      PI_CONFIG="$(realpath -e -- "$HOME/.config/pi")" || { echo 'pi: managed configuration is missing' >&2; exit 1; }
-      PI_SECRET="$(realpath -e -- ${secret})" || { echo 'pi: Mistral secret is missing' >&2; exit 1; }
-      if [ ! -f "$PI_SECRET" ] || [ ! -r "$PI_SECRET" ] || [ ! -s "$PI_SECRET" ]; then
-        echo 'pi: Mistral secret is missing, empty, or unreadable' >&2; exit 1
+      cd -P -- .
+      workspace_root="$HOME/workspace"
+      if [[ "$(realpath -e -- "$workspace_root" 2>/dev/null)" != "$workspace_root" || "$PWD" != "$workspace_root/"* ]]; then
+        echo "pi: start inside a project under $workspace_root" >&2
+        exit 1
       fi
-      [ -d "$PI_CONFIG" ] || { echo 'pi: configuration is not a directory' >&2; exit 1; }
-      case "$PI_CONFIG" in
-        /nix/store/*/pi|"$PI_HOME"/*/dots/pi) ;;
-        *) echo 'pi: managed configuration must resolve to a dots/pi directory' >&2; exit 1 ;;
-      esac
+      relative_dir="''${PWD#"$workspace_root"/}"
+      workspace="$workspace_root/''${relative_dir%%/*}"
+      jail_cwd="/workspace''${PWD#"$workspace"}"
+
+      # Bubblewrap's directory bind includes child mounts.
+      if ! ${lib.getExe' pkgs.util-linux "findmnt"} --kernel --list --json --output TARGET |
+        ${lib.getExe pkgs.jq} -e --arg workspace "$workspace" \
+          'all(.filesystems[].target; . != $workspace and (startswith($workspace + "/") | not))' >/dev/null; then
+        echo 'pi: workspace must be free of mount points' >&2
+        exit 1
+      fi
+      if [[ -L "$workspace/.git" || ( -e "$workspace/.git" && ! -d "$workspace/.git" ) ]]; then
+        echo 'pi: use a regular clone for this workspace' >&2
+        exit 1
+      fi
+
+      if [[ ! -f ${secret} ]] || ! mistral_key="$(cat -- ${secret})" || [[ ! "$mistral_key" =~ ^[^[:space:]]+$ ]]; then
+        echo 'pi: provision a readable, nonempty Mistral key before launching' >&2
+        exit 1
+      fi
+
+      state_id="$(printf '%s' "$workspace" | sha256sum)"
+      session_dir="$HOME/.local/state/jailed-pi/workspaces/''${state_id%% *}"
+      if [[ "$(realpath -m -- "$session_dir")" != "$session_dir" ]]; then
+        echo 'pi: workspace session path must not use symlinks' >&2
+        exit 1
+      fi
       umask 077
-      mkdir -p -- "$HOME/.local/state/jailed-pi/agent"
-      PI_STATE="$(realpath -e -- "$HOME/.local/state/jailed-pi")"
-      [ "$PI_STATE" = "$PI_HOME/.local/state/jailed-pi" ] || { echo 'pi: state directory must not be a symlink' >&2; exit 1; }
-      case "$PI_CONFIG" in
-        /nix/store/*) ;;
-        *) mkdir -p -- "$PI_CONFIG/extensions" "$PI_CONFIG/skills" "$PI_CONFIG/prompts" "$PI_CONFIG/themes" ;;
-      esac
-      # Reject both parents and descendants of protected paths, after resolving links.
-      overlaps() {
-        case "$1/" in "$2/"* ) return 0 ;; esac
-        case "$2/" in "$1/"* ) return 0 ;; esac
-        return 1
-      }
-      for protected in / /nix /etc /run /proc /sys /dev "$PI_HOME/.ssh" "$PI_HOME/.gnupg" "$PI_HOME/.aws" "$PI_HOME/.kube" "$PI_HOME/.config" "$PI_HOME/.local/share" "$PI_HOME/.local/state" "$PI_STATE" "$PI_SECRET" /pi-config /pi-secret; do
-        protected="$(realpath -m -- "$protected")"
-        # / is forbidden only as the workspace itself, not as every path's parent.
-        if [ "$protected" = / ]; then
-          [ "$PI_WORKSPACE" != / ] || { echo 'pi: refusing root workspace' >&2; exit 1; }
-        elif overlaps "$PI_WORKSPACE" "$protected"; then
-          echo "pi: workspace overlaps protected path: $protected" >&2; exit 1
-        fi
-      done
-      if overlaps "$PI_WORKSPACE" "$PI_HOME" && [ "$PI_WORKSPACE" != "$PI_HOME" ] && [[ "$PI_HOME/" != "$PI_WORKSPACE/"* ]]; then
-        : # ordinary directories below home are allowed
-      elif overlaps "$PI_WORKSPACE" "$PI_HOME"; then
-        echo 'pi: refusing home or its ancestor as workspace' >&2; exit 1
+      mkdir -p -- "$session_dir"
+      if [[ "$(realpath -e -- "$session_dir")" != "$session_dir" ]]; then
+        echo 'pi: workspace session path changed during setup' >&2
+        exit 1
       fi
-      # The source of a Hjem link can be a store path or the impure dots directory.
-      case "$PI_CONFIG" in
-        /nix/store/*) RUNTIME_ARGS+=(--ro-bind "$PI_CONFIG" /pi-config) ;;
-        *) RUNTIME_ARGS+=(--bind "$PI_CONFIG" /pi-config) ;;
-      esac
+
+      # Use the argument FD so the key stays out of bubblewrap's command line.
+      exec {mistral_args_fd}< <(printf '%s\0' --setenv MISTRAL_API_KEY "$mistral_key")
+      RUNTIME_ARGS+=(--args "$mistral_args_fd" --bind "$workspace" /workspace --chdir "$jail_cwd")
+      if [[ -d "$workspace/.git" ]]; then
+        RUNTIME_ARGS+=(--ro-bind "$workspace/.git" /workspace/.git)
+      fi
+      RUNTIME_ARGS+=(--bind "$session_dir" /pi-sessions)
     '')
-    mount-cwd
-    (rw-bind (noescape ''"$PI_STATE/agent"'') (noescape ''"$HOME/.pi/agent"''))
-    (ro-bind (noescape ''"$PI_SECRET"'') "/pi-secret")
-    (set-env "PI_SKIP_VERSION_CHECK" "1")
-    (set-env "PI_TELEMETRY" "0")
+    (set-env "PI_CODING_AGENT_SESSION_DIR" "/pi-sessions")
     (wrap-entry (entry: ''
-      for name in settings.json models.json keybindings.json AGENTS.md AGENTS.override.md SYSTEM.md APPEND_SYSTEM.md extensions skills prompts themes; do
-        ln -sfn -- "/pi-config/$name" "$HOME/.pi/agent/$name"
-      done
-      MISTRAL_API_KEY="$(cat /pi-secret)"
-      if [ -z "$MISTRAL_API_KEY" ]; then echo 'pi: Mistral secret is empty' >&2; exit 1; fi
-      export MISTRAL_API_KEY
+      mkdir -p -- "$HOME/.pi/agent"
+      ln -s -- "${configDir}"/* "$HOME/.pi/agent/"
       exec ${entry}
     ''))
   ]

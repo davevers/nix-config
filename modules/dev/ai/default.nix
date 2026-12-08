@@ -2,6 +2,7 @@
 {
   den.aspects.dev = {
     includes = [
+      den.aspects.pi
       (den.batteries.unfree [
         "chatgpt"
         "chatgpt-primary-runtime"

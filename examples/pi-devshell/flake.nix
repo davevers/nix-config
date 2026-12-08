@@ -1,6 +1,6 @@
 {
   description = "Project packages shared with the jailed Pi command";
-  inputs.nix-config.url = "path:/home/dave/workspace/nix-config";
+  inputs.nix-config.url = "git+file:///home/dave/workspace/nix-config";
   outputs =
     { nix-config, ... }:
     let
@@ -11,12 +11,11 @@
         cargo
         rustfmt
       ];
-      pi =
-        (nix-config.lib.mkJailedPi {
-          inherit pkgs;
-          secretPath = "/run/secrets/mistral/api-key";
-        })
-          { extraPackages = projectPackages; };
+      pi = nix-config.lib.mkJailedPi {
+        inherit pkgs;
+        secretPath = "/run/secrets/mistral/api-key";
+        extraPackages = projectPackages;
+      };
     in
     {
       devShells.${system}.default = pkgs.mkShell {

@@ -1,7 +1,0 @@
-{
-  "providers": {
-    "mistral": {
-      "baseUrl": "https://api.eu.mistral.ai"
-    }
-  }
-}

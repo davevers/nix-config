@@ -1,20 +1,12 @@
 {
   den.aspects.dev = {
     nixos =
+      { pkgs, ... }:
       {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      {
-        environment.systemPackages =
-          with pkgs;
-          [
-            codex
-            bubblewrap
-          ]
-          ++ lib.optionals (config.networking.hostName != "loki") [ pi-coding-agent ];
+        environment.systemPackages = with pkgs; [
+          codex
+          bubblewrap
+        ];
       };
   };
 }
