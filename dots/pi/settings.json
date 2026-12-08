@@ -1,0 +1,5 @@
+{
+  "defaultProvider": "mistral",
+  "defaultModel": "mistral-large-latest",
+  "cacheWarming": "off"
+}

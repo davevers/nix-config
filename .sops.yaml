@@ -4,6 +4,10 @@ keys:
   - &server_noveria age15vd99xg8fjynkqjtgtgkvcgarsar3klsxnupfma37qy6ddzkecmsdu852e
 
 creation_rules:
+  - path_regex: ^secrets/pi[.]yaml$
+    key_groups:
+      - age:
+          - *admin_dave
   - path_regex: secrets/common.yaml
     key_groups:
       - age:
