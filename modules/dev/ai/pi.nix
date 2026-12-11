@@ -16,7 +16,7 @@
       };
       environment.systemPackages = [
         (self.lib.mkJailedPi {
-          inherit pkgs;
+          pkgs = pkgs.unstable;
           secretPath = config.sops.secrets."mistral/api-key".path;
         })
       ];

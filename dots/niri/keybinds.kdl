@@ -128,4 +128,6 @@ binds {
     Alt+Print { screenshot-window; }
 
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    Ctrl+Space { spawn-sh "handy --toggle-transcription"; }
 }

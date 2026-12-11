@@ -1,9 +1,8 @@
 { inputs, ... }:
 {
   flake-file.inputs = {
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
-    };
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    luciole.url = "github:noctalia-dev/luciole";
     wallpkgs.url = "github:NotAShelf/wallpkgs";
   };
 
@@ -18,9 +17,12 @@
     nixos =
       { pkgs, ... }:
       {
+        imports = [ inputs.luciole.nixosModules.default ];
         environment.systemPackages = [
           inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
         ];
+        programs.luciole.enable = true;
+        services.gvfs.enable = true;
       };
 
     provides.to-users = {

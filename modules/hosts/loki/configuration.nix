@@ -23,7 +23,6 @@
     includes = [
       den.aspects.loki-firmware
       den.aspects.workstation
-      den.aspects.umbriel
     ];
 
     # host NixOS configuration

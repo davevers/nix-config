@@ -13,6 +13,7 @@
       proton
       obsidian
       vscodium
+      umbriel
       whatsapp
       zed
     ];

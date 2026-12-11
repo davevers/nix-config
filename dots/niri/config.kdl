@@ -156,3 +156,4 @@ include "outputs.kdl"
 
 spawn-at-startup "noctalia"
 spawn-at-startup "polkit-agent"
+spawn-at-startup "handy"

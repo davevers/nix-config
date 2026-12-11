@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.dev = {
+  den.aspects.ai = {
     includes = [
       den.aspects.pi
       (den.batteries.unfree [
@@ -11,9 +11,12 @@
     nixos =
       { pkgs, ... }:
       {
-        environment.systemPackages = with pkgs; [
+        environment.systemPackages = with pkgs.unstable; [
           handy
           chatgpt
+          bubblewrap
+          codex
+          herdr-desktop
         ];
       };
   };

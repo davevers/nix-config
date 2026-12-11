@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects.niri = {
     nixos =
@@ -15,9 +15,15 @@
           wlr.enable = true;
           extraPortals = [
             pkgs.xdg-desktop-portal-gtk
-            pkgs.xdg-desktop-portal-gnome
+            inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
           ];
-          config.common.default = "*";
+          config.common = {
+            default = [ "gtk" ];
+            "org.freedesktop.impl.portal.FileChooser" = [
+              "luciole"
+              "gtk"
+            ];
+          };
         };
         environment.systemPackages = with pkgs; [
           rose-pine-cursor
@@ -25,6 +31,7 @@
           cliphist
           wl-clipboard
           polkit-agent
+          wtype
         ];
       };
 

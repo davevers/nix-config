@@ -9,7 +9,11 @@
     nixos =
       { pkgs, ... }:
       {
-        environment.systemPackages = [ pkgs.obsidian ];
+        environment.systemPackages = [
+          (pkgs.obsidian.override {
+            electron = pkgs.electron_43;
+          })
+        ];
       };
   };
 }

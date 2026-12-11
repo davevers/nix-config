@@ -1,5 +1,5 @@
 [general]
-autostart = ["noctalia", "polkit-agent"]
+autostart = ["noctalia", "polkit-agent", "handy"]
 
 [environment]
 QT_QPA_PLATFORM = "wayland"
@@ -204,6 +204,8 @@ blur = true
 "Mod+grave" = { action = "scratchpad-toggle terminal", repeat = false }
 "Mod+Ctrl+Space" = { action = "workspace-set-layout toggle scrolling master", repeat = false }
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
+
+"Ctrl+Space" = { action = "spawn handy --toggle-transcription", repeat = false }
 
 [[scratchpad]]
 name = "terminal"
