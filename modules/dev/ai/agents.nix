@@ -5,7 +5,6 @@
       {
         environment.systemPackages = with pkgs; [
           codex
-          pi-coding-agent
           bubblewrap
         ];
       };

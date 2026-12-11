@@ -14,6 +14,7 @@
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    jail-nix.url = "sourcehut:~alexdavid/jail.nix";
     hjem-impure = {
       url = "github:Rexcrazy804/hjem-impure";
     };
