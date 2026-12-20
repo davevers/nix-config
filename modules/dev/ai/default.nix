@@ -3,6 +3,7 @@
   den.aspects.ai = {
     includes = [
       den.aspects.pi
+      den.aspects.agents
       (den.batteries.unfree [
         "chatgpt"
         "chatgpt-primary-runtime"
