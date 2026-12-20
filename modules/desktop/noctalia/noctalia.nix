@@ -15,13 +15,14 @@
 
   den.aspects.noctalia = {
     nixos =
-      { pkgs, ... }:
+      { config, pkgs, ... }:
       {
         imports = [ inputs.luciole.nixosModules.default ];
         environment.systemPackages = [
           inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
         ];
         programs.luciole.enable = true;
+        xdg.portal.extraPortals = [ config.programs.luciole.package ];
         services.gvfs.enable = true;
       };
 

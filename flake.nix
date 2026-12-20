@@ -5,10 +5,12 @@
 
   nixConfig = {
     extra-substituters = [
+      "https://cache.numtide.com"
       "https://umbriel.cachix.org"
       "https://noctalia.cachix.org"
     ];
     extra-trusted-public-keys = [
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
@@ -36,6 +38,7 @@
     hjem-impure.url = "github:Rexcrazy804/hjem-impure";
     import-tree.url = "github:denful/import-tree";
     jail-nix.url = "sourcehut:~alexdavid/jail.nix";
+    jailed-agents.url = "github:andersonjoseph/jailed-agents";
     luciole.url = "github:noctalia-dev/luciole";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
