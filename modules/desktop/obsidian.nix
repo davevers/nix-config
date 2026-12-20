@@ -10,9 +10,7 @@
       { pkgs, ... }:
       {
         environment.systemPackages = [
-          (pkgs.obsidian.override {
-            electron = pkgs.electron_43;
-          })
+          pkgs.obsidian
         ];
       };
   };
