@@ -80,10 +80,6 @@ offset_y = 5
 [colors]
 shadow = "#00000070"
 
-[colors.border]
-focused = "#384B55"
-unfocused = "#7A8478"
-
 [[window_rule]]
 match.app_id = 'firefox$'
 match.title = '^Picture-in-Picture$'
@@ -212,3 +208,6 @@ name = "terminal"
 spawn_when_empty = "ghostty --gtk-single-instance=false"
 hide_when_empty = true
 proportional_size = true
+
+[include.optional]
+files = ["noctalia.toml"]
